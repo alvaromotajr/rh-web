@@ -1,0 +1,38 @@
+import { h, aviso, confirma } from "../util.js";
+import * as fb from "../fb.js";
+
+// Colunas que ficam na coleção "sigiloso" (só quem pode ver salário lê).
+const COLECOES = ["cargos", "empresas", "unidades", "turnos", "funcionarios", "sigiloso"];
+const ROTULO = { cargos: "Cargos", empresas: "Empresas", unidades: "Unidades", turnos: "Turnos", funcionarios: "Funcionários", sigiloso: "Salários" };
+
+export async function render(el, ctx) {
+  el.append(h("h2", {}, "Importar dados"));
+  const arq = h("input", { type: "file", accept: ".json,application/json" });
+  const resumo = h("div"), saida = h("div");
+  let json = null;
+  el.append(h("div", { class: "caixa aviso-amarelo" }, "Use para trazer os dados do sistema antigo (arquivo ", h("b", {}, "rh_dados.json"), " gerado pelo exportador). Se o funcionário já existir aqui, os dados dele serão sobrescritos pelos do arquivo."),
+    h("div", { class: "caixa" }, h("div", { class: "campo" }, h("span", {}, "Arquivo rh_dados.json"), arq), resumo), saida);
+
+  arq.addEventListener("change", async () => {
+    json = null; resumo.replaceChildren(); saida.replaceChildren();
+    const f = arq.files[0]; if (!f) return;
+    try { json = JSON.parse(await f.text()); } catch { aviso("Este arquivo não é um JSON válido.", "erro"); return; }
+    if (!json.funcionarios) { aviso("Arquivo não parece ser do exportador do RH.", "erro"); json = null; return; }
+    resumo.append(h("p", {}, "O arquivo contém:"), h("ul", {}, COLECOES.map(c => h("li", {}, `${ROTULO[c]}: ${(json[c] || []).length}`))),
+      h("button", { class: "btn primario", onclick: importar }, "Importar agora"));
+  });
+
+  async function importar() {
+    if (!(await confirma("Importar estes dados para o sistema online?", "Importar"))) return;
+    const ops = [];
+    for (const c of COLECOES) for (const r of json[c] || []) { const { id, ...dados } = r; ops.push({ col: c, id, dados }); }
+    const maxId = Math.max(0, ...(json.funcionarios || []).map(f => Number(f.id) || 0));
+    ops.push({ col: "config", id: "contadores", dados: { func: maxId } });
+    const barra = h("progress", { max: ops.length, value: 0, style: "width:100%" });
+    saida.replaceChildren(h("div", { class: "caixa" }, h("p", {}, "Importando… não feche esta página."), barra));
+    try {
+      await fb.lote(ops, (n) => { barra.value = n; });
+      saida.replaceChildren(h("div", { class: "caixa" }, h("b", {}, "Pronto! "), `${ops.length - 1} registros importados. Abra “Funcionários” para conferir.`));
+    } catch (e) { saida.replaceChildren(h("div", { class: "caixa erro" }, "Falhou: " + ctx.msgErro(e) + ". Nada foi apagado; você pode tentar de novo.")); }
+  }
+}

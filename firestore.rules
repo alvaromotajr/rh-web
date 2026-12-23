@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // >>> TROQUE pelo SEU e-mail de administrador (o mesmo que você vai usar para entrar) <<<
+    function adminMestre() { return request.auth != null && request.auth.token.email == 'alvaromotajr@gmail.com'; }
+
+    function logado()  { return request.auth != null; }
+    function perfil()  { return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data; }
+    function temPerfil() { return logado() && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)); }
+    function ativo()   { return temPerfil() && perfil().ativo == true; }
+    function admin()   { return adminMestre() || (ativo() && perfil().papel == 'admin'); }
+    function pode(p)   { return admin() || (ativo() && (p in perfil().permissoes)); }
+    function verSal()  { return admin() || (ativo() && perfil().ver_salario == true); }
+    function daUnidade(u) { return admin() || (ativo() && (perfil().unidades.size() == 0 || u in perfil().unidades)); }
+
+    // Quem é quem: cada um lê o próprio cadastro; só o administrador altera.
+    match /usuarios/{uid} {
+      allow read: if logado() && (request.auth.uid == uid || admin());
+      allow write: if admin();
+    }
+
+    // Funcionários (sem salário). Quem tem só algumas unidades vê só as delas.
+    match /funcionarios/{id} {
+      allow read: if ativo() && pode('lista') && daUnidade(resource.data.unidade);
+      allow create: if ativo() && pode('editar') && daUnidade(request.resource.data.unidade);
+      allow update: if ativo() && pode('editar') && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade);
+      allow delete: if admin();
+    }
+
+    // Salários e valores sigilosos: só quem tem "pode ver salário".
+    match /sigiloso/{id} {
+      allow read, write: if verSal();
+    }
+
+    // Listas de cadastro (cargos, empresas, unidades, turnos): todos os ativos leem.
+    match /{lista}/{id} {
+      allow read: if ativo() && lista in ['cargos', 'empresas', 'unidades', 'turnos'];
+      allow write: if lista in ['cargos', 'empresas', 'unidades', 'turnos'] && pode('cadastros');
+    }
+
+    // Contador do número do funcionário.
+    match /config/{id} {
+      allow read, write: if ativo() && pode('editar');
+    }
+  }
+}

@@ -1,0 +1,39 @@
+# RH online — Etapa 1 (passo a passo)
+
+Etapa 1 inclui: login, Funcionários, Cadastros (cargos, empresas, unidades, turnos), Usuários e Importar dados.
+
+## 1. Criar o projeto no Firebase (grátis)
+1. Entre em https://console.firebase.google.com e clique em **Adicionar projeto**.
+2. Nome sugerido: `rh-web` (use um projeto NOVO, separado do Financeiro).
+3. Pode desligar o Google Analytics. Clique em **Criar projeto**.
+
+## 2. Ligar login e banco de dados
+1. Menu **Authentication** → **Vamos começar** → **E-mail/senha** → ligar → Salvar.
+2. Menu **Firestore Database** → **Criar banco de dados** → local `southamerica-east1 (São Paulo)` → modo **produção** → Criar.
+3. Na aba **Regras**: apague tudo, cole o conteúdo do arquivo `firestore.rules`, troque `COLE_SEU_EMAIL_AQUI` pelo SEU e-mail e clique em **Publicar**.
+4. Em **Authentication → Usuários → Adicionar usuário**: crie o SEU login (o mesmo e-mail das regras) com uma senha forte.
+
+## 3. Conectar o site ao projeto
+1. **Configurações do projeto** (engrenagem) → **Seus apps** → ícone **</>** (Web) → registre o app (nome `rh-web`, sem Hosting).
+2. Copie os valores de `firebaseConfig` e cole em `js/config.js`.
+
+## 4. Publicar no GitHub Pages
+1. Crie um repositório novo no GitHub, por exemplo `rh_web`.
+2. Envie **todos os arquivos desta pasta** (o `.gitignore` já ajuda a não subir `rh.db` nem `rh_dados.json`).
+3. **Settings → Pages** → Source: `main` / `(root)` → Save. O link aparece em alguns minutos.
+4. No Firebase: **Authentication → Configurações → Domínios autorizados** → adicionar `SEUUSUARIO.github.io`.
+
+## 5. Trazer os dados do sistema antigo
+1. Com o arquivo `exportar_rh.py` (enviado à parte, não vai para o GitHub), rode: `python exportar_rh.py caminho\do\rh.db` (gera `rh_dados.json` ao lado do rh.db).
+2. No site, entre com seu e-mail → **Importar dados** → escolha o `rh_dados.json` → **Importar agora**.
+3. Confira em **Funcionários**. Depois **apague** o `rh_dados.json` (tem CPF e salários).
+
+## 6. Liberar as outras pessoas (até 8)
+Menu **Usuários → Novo usuário**: nome, e-mail, senha provisória, o que pode ver e quais unidades.
+
+## Segurança
+- Nunca coloque `rh.db` nem `rh_dados.json` no GitHub.
+- O site é público, mas os dados só abrem com login liberado; as regras bloqueiam o resto.
+- Salários ficam separados e só aparecem para quem tem “Pode ver salários”.
+- Use senhas fortes. Para tirar o acesso de alguém: Usuários → desmarcar “Usuário ativo”.
+- Faça backup: Firebase → Firestore → Importar/Exportar (ou peça a próxima etapa de backup automático).
