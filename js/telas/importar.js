@@ -2,9 +2,12 @@ import { h, aviso, confirma } from "../util.js";
 import * as fb from "../fb.js";
 
 // Colunas que ficam na coleção "sigiloso" (só quem pode ver salário lê).
-const COLECOES = ["cargos", "empresas", "unidades", "turnos", "funcionarios", "sigiloso", "faltas", "horas_extras", "ferias", "atestados", "vt", "vr", "afastamentos", "cids", "feriados_extras", "parametros"];
+const COLECOES = ["cargos", "empresas", "unidades", "turnos", "funcionarios", "sigiloso", "faltas", "horas_extras", "ferias", "atestados", "vt", "vr", "afastamentos", "cids", "feriados_extras", "parametros",
+  "salarios", "adiantamentos", "adiant_gerado", "adiant_excecoes", "antecipacoes", "antec_parcelas", "avulsos", "reembolsos", "convenio", "coparticipacao", "plr_folha"];
 const ROTULO = { cargos: "Cargos", empresas: "Empresas", unidades: "Unidades", turnos: "Turnos", funcionarios: "Funcionários", sigiloso: "Salários", faltas: "Faltas", horas_extras: "Horas extras", ferias: "Férias",
-  atestados: "Atestados", vt: "VT", vr: "VR", afastamentos: "Afastamentos", cids: "CIDs", feriados_extras: "Feriados extras", parametros: "Parâmetros" };
+  atestados: "Atestados", vt: "VT", vr: "VR", afastamentos: "Afastamentos", cids: "CIDs", feriados_extras: "Feriados extras", parametros: "Parâmetros",
+  salarios: "Pagamento de salário", adiantamentos: "Adiantamentos", adiant_gerado: "Adiantamento (datas)", adiant_excecoes: "Percentuais diferentes", antecipacoes: "Antecipações", antec_parcelas: "Parcelas de antecipação",
+  avulsos: "Avulsos", reembolsos: "Reembolsos", convenio: "Convênio médico", coparticipacao: "Coparticipação", plr_folha: "PLR da folha" };
 
 export async function render(el, ctx) {
   el.append(h("h2", {}, "Importar dados"));

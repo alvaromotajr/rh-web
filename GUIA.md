@@ -45,3 +45,11 @@ Menu **Usuários → Novo usuário**: nome, e-mail, senha provisória, o que pod
 3. Espere 2 minutos e abra o site com **Ctrl + F5**.
 4. **Dados antigos:** em **Importar dados**, escolha o `rh_dados_etapa2.json` (só traz faltas, horas extras, férias, atestados, VT, VR, afastamentos e parâmetros; não mexe nos funcionários). Depois **apague o arquivo** (tem dados de saúde).
 5. **Usuários:** em Usuários, edite cada pessoa e marque as novas permissões (Faltas, Horas extras, Férias, Atestados, VT, VR). Como administrador você já vê tudo.
+
+## ATUALIZAÇÃO — Etapa 3 (folha, adiantamento, pagamento de salário, recibos, antecipações)
+1. No GitHub: **Add file → Upload files**, arraste o **conteúdo** da pasta `rh_online` (não o zip). Não suba o `js/config.js` (o zip já vem sem ele; o seu continua igual).
+2. No Firebase → Firestore → **Regras**: cole o novo `firestore.rules` (confira que seu e-mail de administrador continua nele) e **Publicar**.
+3. Entre no site → **Importar dados** → escolha **rh_dados_etapa3.json** → Importar. Depois **apague** esse arquivo do computador.
+4. **Usuários**: marque as novas permissões (Folha, Adiantamento, Pagamento, Antecipações) e “Pode ver salário” para quem for usar.
+5. Aperte Ctrl+F5 no site para carregar a versão nova.
+Observações: o PLR da folha é lançado à mão por enquanto (dentro da tela Folha); o cálculo automático vem com as avaliações na próxima etapa.

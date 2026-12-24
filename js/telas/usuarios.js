@@ -3,7 +3,8 @@ import * as fb from "../fb.js";
 import * as dados from "../dados.js";
 
 const PERMS = [["lista", "Ver funcionários"], ["editar", "Criar e editar funcionários"], ["cadastros", "Cadastros (cargos, empresas, unidades, turnos)"],
-  ["faltas", "Faltas"], ["he", "Horas extras"], ["ferias", "Férias"], ["atestados", "Atestados (dados de saúde)"], ["vt", "Vale transporte"], ["vr", "Vale refeição"]];
+  ["faltas", "Faltas"], ["he", "Horas extras"], ["ferias", "Férias"], ["atestados", "Atestados (dados de saúde)"], ["vt", "Vale transporte"], ["vr", "Vale refeição"],
+  ["folha", "Folha de pagamento (exige “ver salário”)"], ["adiant", "Adiantamento (exige “ver salário”)"], ["pagto", "Pagamento de salário e recibos (exige “ver salário”)"], ["antec", "Antecipações (exige “ver salário”)"]];
 const PERFIS = { "Consulta (só ver funcionários)": ["lista"], "Unidade (faltas, horas extras e férias)": ["lista", "faltas", "he", "ferias"],
   "RH (tudo, menos usuários)": PERMS.map(p => p[0]), "Personalizado": null };
 

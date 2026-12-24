@@ -88,3 +88,14 @@ tr.clic { cursor:pointer; } tr.clic:hover td { background:#F4F7FC; }
   .conteudo { padding:18px 12px 50px; }
   h2 { font-size:1.35rem; }
 }
+
+/* ---- etapa 3: folha e pagamento ---- */
+table.folha { font-size:.78rem; }
+table.folha th, table.folha td { white-space:nowrap; padding:6px 8px; }
+table.folha td:first-child { white-space:normal; min-width:170px; }
+td.dir, th.dir { text-align:right; }
+table.folha tfoot td { font-weight:700; background:#EEF2F8; }
+.abas { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+.abas button { font:inherit; font-weight:600; padding:8px 14px; border-radius:8px; border:1.5px solid var(--azul); background:#fff; color:var(--azul); cursor:pointer; }
+.abas button.ativa { background:var(--azul); color:#fff; }
+td input.num { width:110px; text-align:right; }

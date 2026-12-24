@@ -69,3 +69,6 @@ export const confirma = (msg, sim = "Confirmar") => new Promise(res => {
 export const campo = (rotulo, input, dica) => h("label", { class: "campo" }, h("span", {}, rotulo), input, dica && h("small", {}, dica));
 export const opcoes = (lista, atual, vazio = "") => [vazio !== null && h("option", { value: "" }, vazio), ...lista.map(o => h("option", { value: o, selected: o === atual }, o))];
 export const erroTexto = e => (e && e.message) ? e.message : String(e);
+
+// Troca o conteúdo de um elemento aceitando listas e ignorando false/null/0 (evita aparecer "false" na tela).
+export const pinta = (el, ...k) => el.replaceChildren(...k.flat(Infinity).filter(Boolean));
