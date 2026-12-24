@@ -45,6 +45,11 @@ export async function pega(col, id) {
 }
 export const salva = (col, id, dados, mescla = true) => setDoc(doc(db, col, String(id)), dados, { merge: mescla });
 export const remove = (col, id) => deleteDoc(doc(db, col, String(id)));
+export const novoId = col => doc(collection(db, col)).id;
+export async function adiciona(col, dados) { const id = novoId(col); await setDoc(doc(db, col, id), dados); return id; }
+export async function removeVarios(col, ids) {
+  for (let i = 0; i < ids.length; i += 400) { const b = writeBatch(db); ids.slice(i, i + 400).forEach(x => b.delete(doc(db, col, String(x)))); await b.commit(); }
+}
 
 // Grava muitos documentos de uma vez: ops = [{col, id, dados}]
 export async function lote(ops, progresso = () => {}) {

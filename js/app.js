@@ -4,6 +4,12 @@ import * as fb from "./fb.js";
 const TELAS = [  // id, rótulo, grupo, permissão ('admin' = só administrador, null = todos)
   { id: "inicio", rotulo: "🏠 Início", grupo: null, perm: null, mod: "./telas/inicio.js" },
   { id: "funcionarios", rotulo: "👥 Funcionários", grupo: "COLABORADORES", perm: "lista", mod: "./telas/funcionarios.js" },
+  { id: "faltas", rotulo: "➖ Faltas", grupo: "LANÇAMENTOS DO MÊS", perm: "faltas", mod: "./telas/faltas.js" },
+  { id: "he", rotulo: "➕ Horas extras", grupo: "LANÇAMENTOS DO MÊS", perm: "he", mod: "./telas/he.js" },
+  { id: "ferias", rotulo: "🏖️ Férias", grupo: "LANÇAMENTOS DO MÊS", perm: "ferias", mod: "./telas/ferias.js" },
+  { id: "vt", rotulo: "🚌 Vale transporte", grupo: "LANÇAMENTOS DO MÊS", perm: "vt", mod: "./telas/vt.js" },
+  { id: "vr", rotulo: "🍽️ Vale refeição", grupo: "LANÇAMENTOS DO MÊS", perm: "vr", mod: "./telas/vr.js" },
+  { id: "atestados", rotulo: "🩺 Atestados", grupo: "COLABORADORES", perm: "atestados", mod: "./telas/atestados.js" },
   { id: "cadastros", rotulo: "📋 Cadastros (listas)", grupo: "SISTEMA", perm: "cadastros", mod: "./telas/cadastros.js" },
   { id: "usuarios", rotulo: "🔑 Usuários", grupo: "SISTEMA", perm: "admin", mod: "./telas/usuarios.js" },
   { id: "importar", rotulo: "📥 Importar dados", grupo: "SISTEMA", perm: "admin", mod: "./telas/importar.js" },

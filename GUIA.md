@@ -1,4 +1,4 @@
-# RH online — Etapa 1 (passo a passo)
+# RH online — Etapas 1 e 2 (passo a passo)
 
 Etapa 1 inclui: login, Funcionários, Cadastros (cargos, empresas, unidades, turnos), Usuários e Importar dados.
 
@@ -37,3 +37,11 @@ Menu **Usuários → Novo usuário**: nome, e-mail, senha provisória, o que pod
 - Salários ficam separados e só aparecem para quem tem “Pode ver salários”.
 - Use senhas fortes. Para tirar o acesso de alguém: Usuários → desmarcar “Usuário ativo”.
 - Faça backup: Firebase → Firestore → Importar/Exportar (ou peça a próxima etapa de backup automático).
+
+---
+## ATUALIZAÇÃO — Etapa 2 (faltas, horas extras, férias, atestados, VT e VR)
+1. **Regras novas:** Firebase → Firestore → Regras → apague tudo, cole o `firestore.rules` desta pasta (seu e-mail já está nele) → **Publicar**.
+2. **Arquivos:** no GitHub, **Add file → Upload files**, arraste o conteúdo da pasta (index.html, css, js, …) e confirme. **NÃO envie o `js/config.js`** (o seu já está certo; o do zip vem sem ele).
+3. Espere 2 minutos e abra o site com **Ctrl + F5**.
+4. **Dados antigos:** em **Importar dados**, escolha o `rh_dados_etapa2.json` (só traz faltas, horas extras, férias, atestados, VT, VR, afastamentos e parâmetros; não mexe nos funcionários). Depois **apague o arquivo** (tem dados de saúde).
+5. **Usuários:** em Usuários, edite cada pessoa e marque as novas permissões (Faltas, Horas extras, Férias, Atestados, VT, VR). Como administrador você já vê tudo.

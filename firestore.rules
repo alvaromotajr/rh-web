@@ -20,13 +20,64 @@ service cloud.firestore {
       allow write: if admin();
     }
 
+    // Quem lança algo do mês precisa enxergar os funcionários para escolher.
+    function verFunc() { return pode('lista') || pode('faltas') || pode('he') || pode('ferias') || pode('atestados') || pode('vt') || pode('vr'); }
+
     // Funcionários (sem salário). Quem tem só algumas unidades vê só as delas.
     match /funcionarios/{id} {
-      allow read: if ativo() && pode('lista') && daUnidade(resource.data.unidade);
+      allow read: if ativo() && verFunc() && daUnidade(resource.data.unidade);
       allow create: if ativo() && pode('editar') && daUnidade(request.resource.data.unidade);
       allow update: if ativo() && pode('editar') && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade);
       allow delete: if admin();
     }
+
+
+    // ---- Lançamentos do mês: cada tela exige a sua permissão e respeita as unidades ----
+    match /faltas/{id} {
+      allow read: if ativo() && pode('faltas') && daUnidade(resource.data.unidade);
+      allow create: if ativo() && pode('faltas') && daUnidade(request.resource.data.unidade);
+      allow update: if ativo() && pode('faltas') && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade);
+      allow delete: if ativo() && pode('faltas') && daUnidade(resource.data.unidade);
+    }
+    match /horas_extras/{id} {
+      allow read: if ativo() && pode('he') && daUnidade(resource.data.unidade);
+      allow create: if ativo() && pode('he') && daUnidade(request.resource.data.unidade);
+      allow update: if ativo() && pode('he') && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade);
+      allow delete: if ativo() && pode('he') && daUnidade(resource.data.unidade);
+    }
+    match /ferias/{id} {
+      allow read: if ativo() && pode('ferias') && daUnidade(resource.data.unidade);
+      allow create: if ativo() && pode('ferias') && daUnidade(request.resource.data.unidade) && (request.resource.data.confirmada == 0 || admin());
+      allow update: if ativo() && pode('ferias') && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade) && (admin() || resource.data.confirmada != 1);
+      allow delete: if ativo() && pode('ferias') && daUnidade(resource.data.unidade) && (admin() || resource.data.confirmada != 1);
+    }
+    match /atestados/{id} {
+      allow read: if ativo() && pode('atestados') && daUnidade(resource.data.unidade);
+      allow create: if ativo() && pode('atestados') && daUnidade(request.resource.data.unidade);
+      allow update: if ativo() && pode('atestados') && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade);
+      allow delete: if ativo() && pode('atestados') && daUnidade(resource.data.unidade);
+    }
+    match /vt/{id} {
+      allow read: if ativo() && pode('vt') && daUnidade(resource.data.unidade);
+      allow create: if ativo() && pode('vt') && daUnidade(request.resource.data.unidade);
+      allow update: if ativo() && pode('vt') && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade);
+      allow delete: if ativo() && pode('vt') && daUnidade(resource.data.unidade);
+    }
+    match /vr/{id} {
+      allow read: if ativo() && pode('vr') && daUnidade(resource.data.unidade);
+      allow create: if ativo() && pode('vr') && daUnidade(request.resource.data.unidade);
+      allow update: if ativo() && pode('vr') && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade);
+      allow delete: if ativo() && pode('vr') && daUnidade(resource.data.unidade);
+    }
+
+    // Afastamentos: por enquanto só consulta (para os avisos); quem altera é o administrador.
+    match /afastamentos/{id} {
+      allow read: if ativo() && (pode('faltas') || pode('he') || pode('ferias') || pode('atestados')) && daUnidade(resource.data.unidade);
+      allow write: if admin();
+    }
+    match /cids/{id} { allow read: if ativo(); allow write: if pode('atestados'); }
+    match /feriados_extras/{id} { allow read: if ativo(); allow write: if pode('vt'); }
+    match /parametros/{id} { allow read: if ativo(); allow write: if admin(); }
 
     // Salários e valores sigilosos: só quem tem "pode ver salário".
     match /sigiloso/{id} {

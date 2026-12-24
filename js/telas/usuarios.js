@@ -2,8 +2,10 @@ import { h, campo, opcoes, aviso, janela, ordena } from "../util.js";
 import * as fb from "../fb.js";
 import * as dados from "../dados.js";
 
-const PERMS = [["lista", "Ver funcionários"], ["editar", "Criar e editar funcionários"], ["cadastros", "Cadastros (cargos, empresas, unidades, turnos)"]];
-const PERFIS = { "Consulta (só ver funcionários)": ["lista"], "RH (ver, editar e cadastros)": ["lista", "editar", "cadastros"], "Personalizado": null };
+const PERMS = [["lista", "Ver funcionários"], ["editar", "Criar e editar funcionários"], ["cadastros", "Cadastros (cargos, empresas, unidades, turnos)"],
+  ["faltas", "Faltas"], ["he", "Horas extras"], ["ferias", "Férias"], ["atestados", "Atestados (dados de saúde)"], ["vt", "Vale transporte"], ["vr", "Vale refeição"]];
+const PERFIS = { "Consulta (só ver funcionários)": ["lista"], "Unidade (faltas, horas extras e férias)": ["lista", "faltas", "he", "ferias"],
+  "RH (tudo, menos usuários)": PERMS.map(p => p[0]), "Personalizado": null };
 
 export async function render(el, ctx) {
   el.append(h("h2", {}, "Usuários"));
