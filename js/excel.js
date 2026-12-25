@@ -144,3 +144,53 @@ export async function recibosExcel(recs, { ano, mes, empresaTxt, endereco }) {
   quebras.forEach(id => ws.getRow(id).addPageBreak());
   return wb;
 }
+
+// ---------- tabela simples (PLR etc.) ----------
+export async function tabelaExcel(linhas, aba, colunas = null) {
+  const E = await lib(), wb = new E.Workbook(), ws = wb.addWorksheet(aba.slice(0, 31));
+  const cols = colunas || [...new Set(linhas.flatMap(l => Object.keys(l)))];
+  cols.forEach((c, j) => { const x = ws.getCell(1, j + 1); x.value = c; cabAzul(x); ws.getColumn(j + 1).width = Math.max(12, String(c).length + 3); });
+  linhas.forEach((l, i) => cols.forEach((c, j) => { const x = ws.getCell(i + 2, j + 1); x.value = l[c] ?? null; if (typeof l[c] === "number" && /R\$|VALOR|Valor|Proporcional|Bônus|TOTAL/.test(c)) x.numFmt = '"R$" #,##0.00'; }));
+  ws.getColumn(1).width = 34;
+  return wb;
+}
+
+// ---------- 13º: um bloco por empresa, com fórmulas e resumo ao lado ----------
+const F8 = { name: "Calibri", size: 8 };
+function blocos(E, nomeAba, colunas, linhas, totalKey) {
+  const wb = new E.Workbook(), ws = wb.addWorksheet(nomeAba), letra = i => { let s = ""; for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
+  const mapa = Object.fromEntries(colunas.map((c, i) => [c.k, letra(i)])), n = colunas.length, grupos = new Map();
+  linhas.forEach(l => { const e = l.EMPRESA || "SEM REGISTRO"; grupos.set(e, [...(grupos.get(e) || []), l]); });
+  let r = 1; const resumo = [];
+  grupos.forEach((ls, emp) => {
+    colunas.forEach((c, i) => { const x = ws.getCell(r, i + 1); x.value = c.t; x.font = { ...F8, bold: true, color: { argb: "FFFFFFFF" } }; x.fill = { type: "pattern", pattern: "solid", fgColor: { argb: AZUL } }; x.alignment = { horizontal: "center", vertical: "middle" }; });
+    r++; const ini = r;
+    ls.forEach(l => { colunas.forEach((c, i) => {
+      const x = ws.getCell(r, i + 1); x.font = F8;
+      if (c.f) { x.value = { formula: c.f(r, mapa).slice(1), result: undefined }; } else if (c.tp === "data" && /^\d\d\/\d\d\/\d{4}$/.test(l[c.k] || "")) { const [d, m, y] = l[c.k].split("/"); x.value = new Date(Date.UTC(+y, +m - 1, +d)); x.numFmt = "dd/mm/yyyy"; }
+      else x.value = l[c.k] === "" ? null : l[c.k];
+      if (c.tp === "brl") x.numFmt = FMT_FOLHA; else if (c.tp === "int" || c.tp === "emp" || c.tp === "data") x.alignment = { horizontal: "center" };
+    }); r++; });
+    const fim = r - 1;
+    for (let rr = ini; rr <= fim; rr++) for (let i = 1; i <= n; i++) ws.getCell(rr, i).border = { left: i === 1 ? medio : undefined, right: i === n ? medio : undefined, top: rr === ini ? medio : undefined, bottom: rr === fim ? medio : undefined };
+    resumo.push([emp, `SUM(${mapa[totalKey]}${ini}:${mapa[totalKey]}${fim})`]);
+  });
+  resumo.forEach(([emp, f], i) => { const a = ws.getCell(2 + i, n + 2), b = ws.getCell(2 + i, n + 3); a.value = emp; a.font = { ...F8, bold: true, color: { argb: "FFFFFFFF" } }; a.fill = { type: "pattern", pattern: "solid", fgColor: { argb: AZUL } };
+    b.value = { formula: f }; b.numFmt = FMT_FOLHA; b.font = { ...F8, bold: true, color: { argb: "FFFF0000" } }; });
+  colunas.forEach((c, i) => { ws.getColumn(i + 1).width = c.k === "NOME" ? Math.max(c.w, Math.max(0, ...linhas.map(l => String(l.NOME || "").length)) * 0.95 + 2) : c.w; });
+  ws.getColumn(n + 1).width = 3.3; ws.getColumn(n + 2).width = Math.max(12.5, Math.max(0, ...resumo.map(x => x[0].length)) * 1.1 + 2); ws.getColumn(n + 3).width = 12.5;
+  return wb;
+}
+const C = (t, k, tp, w, f) => ({ t, k, tp, w, f });
+export async function decimoPrevistoExcel(linhas) {
+  const E = await lib();
+  const L = linhas.map(l => ({ ...l, "1ª PARC": l["1ª PARCELA"], "2ª PARC (C/ INSS)": l["2ª PARCELA (C/ INSS)"], "ANT 13º": l["ANTECIPADO 13º"] }));
+  return blocos(E, "DEC", [C("NOME", "NOME", "txt", 25.9), C("ADMISSÃO", "ADMISSÃO", "data", 11), C("SALÁRIO", "SALÁRIO", "brl", 11), C("AVOS", "AVOS", "int", 4.7), C("VALOR 13º", "VALOR 13º", "brl", 11.1),
+    C("1ª PARC", "1ª PARC", "brl", 11), C("2ª PARC (C/ INSS)", "2ª PARC (C/ INSS)", "brl", 12.6), C("TOTAL BRUTO", "TOTAL BRUTO", "brl", 10.7, (r, m) => `=${m["1ª PARC"]}${r}+${m["2ª PARC (C/ INSS)"]}${r}`),
+    C("ANT 13º", "ANT 13º", "brl", 9.9), C("VALOR LÍQUIDO", "VALOR LÍQUIDO", "brl", 11.9, (r, m) => `=${m["TOTAL BRUTO"]}${r}-${m["ANT 13º"]}${r}`), C("DATA ANTECIPAÇÃO", "DATA ANTECIPAÇÃO", "data", 14.6), C("EMPRESA", "EMPRESA", "emp", 12)], L, "VALOR LÍQUIDO");
+}
+export async function decimoFechadoExcel(parcela, linhas) {
+  const E = await lib(), p = `${parcela}ª PARC`;
+  return blocos(E, `${parcela}ª PARCELA`, [C("NOME", "NOME", "txt", 25.9), C("SALÁRIO", "SALÁRIO", "brl", 11), C(`${p} (CONTABILIDADE)`, "VALOR", "brl", 19), C(`ANT ${p}`, "ANTECIPADO", "brl", 12),
+    C("DATA ANTECIPAÇÃO", "DATA ANTECIPAÇÃO", "data", 14.6), C("A PAGAR", "A PAGAR", "brl", 12, (r, m) => `=${m.VALOR}${r}-${m.ANTECIPADO}${r}`), C("EMPRESA", "EMPRESA", "emp", 12)], linhas, "A PAGAR");
+}

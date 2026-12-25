@@ -54,12 +54,12 @@ export async function render(el, ctx) {
   // PLR: por enquanto lançado à mão (o cálculo automático vem junto com as avaliações, etapa 4)
   function painelPLR() {
     const pess = h("div"), val = h("input", { type: "number", step: "0.01", min: 0 });
-    const caixa = h("details", { class: "caixa" }, h("summary", {}, "PLR do mês (lançamento manual)"), pess);
+    const caixa = h("details", { class: "caixa" }, h("summary", {}, "PLR do mês (corrigir à mão)"), pess);
     let pe = null;
     caixa.addEventListener("toggle", async () => {
       if (!caixa.open || pe) return;
       const fs = (D?.fs || []).filter(f => !f.demissao); pe = escolheFunc(fs);
-      pess.replaceChildren(h("p", { class: "mudo" }, "Digite o valor do PLR que entra na folha desta competência (março e outubro). O cálculo automático pelas avaliações chega na etapa 4."),
+      pess.replaceChildren(h("p", { class: "mudo" }, "Nos meses em que o PLR é pago, ele já vem calculado pelas avaliações. Use aqui só para corrigir: o valor digitado vale no lugar do calculado."),
         pe.el, h("div", { class: "grade", style: "margin-top:10px" }, campo("Valor do PLR (R$)", val)),
         h("div", { class: "barra", style: "margin-top:10px" }, h("button", { class: "btn primario", onclick: async () => {
           const f = pe.valor(); if (!f) return aviso("Escolha o funcionário.", "erro");

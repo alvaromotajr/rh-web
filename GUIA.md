@@ -53,3 +53,11 @@ Menu **Usuários → Novo usuário**: nome, e-mail, senha provisória, o que pod
 4. **Usuários**: marque as novas permissões (Folha, Adiantamento, Pagamento, Antecipações) e “Pode ver salário” para quem for usar.
 5. Aperte Ctrl+F5 no site para carregar a versão nova.
 Observações: o PLR da folha é lançado à mão por enquanto (dentro da tela Folha); o cálculo automático vem com as avaliações na próxima etapa.
+
+## ATUALIZAÇÃO — Etapa 4A (avaliação, PLR, 13º, afastamentos, parâmetros)
+1. GitHub: **Add file → Upload files** com o **conteúdo** da pasta `rh_online` (não o zip; o seu `js/config.js` fica como está).
+2. Firebase → Firestore → **Regras**: cole o novo `firestore.rules` (confira seu e-mail de administrador) e **Publicar**.
+3. No site: **Importar dados** → `rh_dados_etapa4a.json` → Importar. Depois apague o arquivo.
+4. **Usuários**: marque as permissões novas (Avaliação mensal, PLR, 13º, Afastamentos). Para encarregadas use o perfil “Encarregada (só avaliação mensal)” e marque a unidade delas.
+5. Ctrl+F5.
+Obs.: nos meses de PLR (outubro e março) a folha já vem com o PLR calculado pelas avaliações.
