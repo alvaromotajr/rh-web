@@ -1,8 +1,15 @@
 import { h, br } from "../util.js";
 import * as dados from "../dados.js";
+import * as fb from "../fb.js";
 
 export async function render(el, ctx) {
   el.append(h("h2", {}, "Início"));
+  if (ctx.admin) {   // lembrete de backup (a cada 7 dias)
+    try {
+      const u = await fb.pega("parametros", "backup.ultimo"), d = u ? String(JSON.parse(u.valor)).slice(0, 10) : null, dias = d ? Math.floor((Date.now() - Date.parse(d)) / 864e5) : null;
+      if (dias == null || dias >= 7) el.append(h("a", { class: "caixa aviso-amarelo", href: "#/backup", style: "display:block;text-decoration:none;color:inherit" }, dias == null ? "💾 Você ainda não baixou nenhum backup. Clique aqui para baixar." : `💾 O último backup foi há ${dias} dias. Clique aqui para baixar um novo.`));
+    } catch { /* sem permissão: ignora */ }
+  }
   if (!ctx.pode("lista")) { el.append(h("div", { class: "caixa" }, "Bem-vindo(a), " + ctx.eu.nome + ".")); return; }
   const fs = (await dados.funcionarios(ctx)).filter(dados.ativo);
   const conta = campo => { const m = {}; fs.forEach(f => { const k = f[campo] || "(sem)"; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => a[0].localeCompare(b[0], "pt-BR")); };

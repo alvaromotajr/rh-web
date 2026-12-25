@@ -17,3 +17,10 @@ Versão web do Sistema Departamento Pessoal (o original é Streamlit+SQLite, pas
 - Ainda não portado: importar recibos do contador (PDF), 13º, PLR automático, avaliações, rescisão, tela de convênio/coparticipação (dados vêm do import).
 - Etapa 4A pronta: Avaliação mensal (`telas/avaliacao.js`; doc `avaliacoes/AAAA-MM_func` {func_id, ano, mes, ym, semestre 'AAAA-S', unidade, notas{sigla:nota}, obs}), PLR do semestre + critérios (`telas/plr.js`, coleção `criterios_avaliacao`), 13º (`telas/decimo.js`, `decimo_fechado` id ano_parcela_func), Afastamentos (`telas/afastamentos.js`, perm `afast`), Parâmetros (admin; coleção `parametros` {chave, valor JSON}). Contas em `js/plr.js` (conferido com o Python: 3.640 comparações, 0 diferenças; arredondamento igual ao round() do Python via toFixed). PLR entra na folha automático nos meses plr.mes_pagto_s1/s2 (basepag.js); `plr_folha` manual tem prioridade.
 - Permissões novas: avaliacao (limitada pelas unidades do usuário), plr, dec (exigem ver salário), afast. Não portado ainda: rescisão, leitura de PDF dos recibos, banco de horas, contrato de experiência, relatórios, calculadora de HE.
+
+## Etapa 4B
+- Telas: organograma (perm org), mensagens (perm msg), backup (admin). Início mostra lembrete de backup (>7 dias) para admin.
+- Coleções: organograma, unidade_emails, mensagens_log, mensagens_config (nunca exportar smtp_senha).
+- Sem envio automático de e-mail (site estático): wa.me, mailto, copiar HTML.
+- Backup = JSON de todas as coleções; restaura por Importar dados.
+- Não portado: rescisão, banco de horas, contrato experiência, relatórios, calculadora HE, importar recibos PDF.

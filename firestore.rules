@@ -21,7 +21,7 @@ service cloud.firestore {
     }
 
     // Quem lança algo do mês precisa enxergar os funcionários para escolher.
-    function verFunc() { return pode('lista') || pode('faltas') || pode('he') || pode('ferias') || pode('atestados') || pode('vt') || pode('vr') || pode('avaliacao') || pode('afast') || finan(); }
+    function verFunc() { return pode('lista') || pode('faltas') || pode('he') || pode('ferias') || pode('atestados') || pode('vt') || pode('vr') || pode('avaliacao') || pode('afast') || pode('org') || pode('msg') || finan(); }
 
     // Pagamentos: exige a permissão da tela E "pode ver salário".
     function finan() { return ativo() && verSal() && (pode('folha') || pode('adiant') || pode('pagto') || pode('antec') || pode('plr') || pode('dec')); }
@@ -50,7 +50,7 @@ service cloud.firestore {
       allow delete: if ativo() && pode('he') && daUnidade(resource.data.unidade);
     }
     match /ferias/{id} {
-      allow read: if ativo() && (pode('ferias') || finan()) && daUnidade(resource.data.unidade);
+      allow read: if ativo() && (pode('ferias') || pode('msg') || finan()) && daUnidade(resource.data.unidade);
       allow create: if ativo() && pode('ferias') && daUnidade(request.resource.data.unidade) && (request.resource.data.confirmada == 0 || admin());
       allow update: if ativo() && pode('ferias') && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade) && (admin() || resource.data.confirmada != 1);
       allow delete: if ativo() && pode('ferias') && daUnidade(resource.data.unidade) && (admin() || resource.data.confirmada != 1);
@@ -108,6 +108,17 @@ service cloud.firestore {
     }
     match /criterios_avaliacao/{id} { allow read: if ativo(); allow write: if admin(); }
     match /decimo_fechado/{id} { allow read: if finan(); allow write: if fin('dec'); }
+
+    // ---- Organograma e mensagens (etapa 4B) ----
+    match /organograma/{id} {
+      allow read: if ativo() && pode('org') && daUnidade(resource.data.unidade);
+      allow create: if ativo() && pode('org') && daUnidade(request.resource.data.unidade);
+      allow update: if ativo() && pode('org') && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade);
+      allow delete: if ativo() && pode('org') && daUnidade(resource.data.unidade);
+    }
+    match /unidade_emails/{id}   { allow read, write: if ativo() && pode('msg'); }
+    match /mensagens_log/{id}    { allow read, write: if ativo() && pode('msg'); }
+    match /mensagens_config/{id} { allow read, write: if ativo() && pode('msg'); }
 
     // Salários e valores sigilosos: só quem tem "pode ver salário".
     match /sigiloso/{id} {

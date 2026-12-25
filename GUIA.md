@@ -61,3 +61,13 @@ Observações: o PLR da folha é lançado à mão por enquanto (dentro da tela F
 4. **Usuários**: marque as permissões novas (Avaliação mensal, PLR, 13º, Afastamentos). Para encarregadas use o perfil “Encarregada (só avaliação mensal)” e marque a unidade delas.
 5. Ctrl+F5.
 Obs.: nos meses de PLR (outubro e março) a folha já vem com o PLR calculado pelas avaliações.
+
+## Etapa 4B (organograma, mensagens, backup)
+1. Suba o **conteúdo** da pasta rh_online no GitHub (não o zip). Não troque o `js/config.js`.
+2. Publique o `firestore.rules` novo no Firebase.
+3. Importe `rh_dados_etapa4b.json` em **Importar dados** e depois **apague o arquivo**.
+4. Em **Usuários**, marque as permissões **Organograma** e **Mensagens**.
+5. Ctrl+F5.
+
+Obs.: o site não envia e-mail sozinho. Ele abre WhatsApp, abre o e-mail pronto ou copia o texto com a tabela.
+Backup: menu **Backup** baixa um arquivo com tudo. Faça toda semana. Guarde fora do GitHub.
