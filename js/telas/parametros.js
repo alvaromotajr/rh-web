@@ -1,10 +1,11 @@
 import { h, aviso, confirma } from "../util.js";
 import * as fb from "../fb.js";
 import { PADRAO as P2 } from "../plr.js";
+import { PAD as P5 } from "../verbas.js";
 
 // Valores que mudam com o tempo. Padrões = os do sistema antigo; o que você salva aqui vale no lugar deles.
-const PADROES = { "folha.desc_alim_pct": 1.5, "folha.desc_alim_teto": 77.30, "folha.limite_cb": "08:47", "folha.adiant_pct": 30.0, "folha.faltas_periodo": "mes_civil", "ajuda.valor_km": 0.72, "vr.valor_dia": 35.04, ...P2 };
-const AJUDA = { "folha.faltas_periodo": "mes_civil ou janela (dia 21 ao dia 20)", "folha.limite_cb": "HH:MM de faltas no período acima do qual perde a cesta básica", "folha.adiant_pct": "% do adiantamento (30 = 30%)",
+const PADROES = { ...P5, "folha.desc_alim_pct": 1.5, "folha.desc_alim_teto": 77.30, "folha.limite_cb": "08:47", "folha.adiant_pct": 30.0, "folha.faltas_periodo": "mes_civil", "ajuda.valor_km": 0.72, "vr.valor_dia": 35.04, ...P2 };
+const AJUDA = { "inss.rescisao": "[[limite da faixa, alíquota %], ...] (rescisão)", "inss.rescisao_teto": "teto do INSS na rescisão (R$)", "irrf.rescisao": "[[até R$, alíquota %, dedução R$], ...]", "irrf.ultima": "[alíquota %, dedução R$] acima da última faixa", "he.encargos": "multiplicador de encargos da calculadora de HE", "lifecard.valor": "valor por funcionário na listagem Lifecard (R$)", "folha.faltas_periodo": "mes_civil ou janela (dia 21 ao dia 20)", "folha.limite_cb": "HH:MM de faltas no período acima do qual perde a cesta básica", "folha.adiant_pct": "% do adiantamento (30 = 30%)",
   "folha.desc_alim_pct": "% do salário descontado de alimentação", "folha.desc_alim_teto": "teto do desconto de alimentação (R$)", "ajuda.valor_km": "valor padrão por km (R$)", "vr.valor_dia": "VR por dia (R$)",
   "plr.tabela": "[[a partir de X% da média, valor do semestre inteiro], ...]", "inss.13": "[[limite da faixa, alíquota %], ...]", "plr.mes_pagto_s1": "mês da folha que paga o PLR do 1º semestre", "plr.mes_pagto_s2": "mês da folha que paga o PLR do 2º semestre (ano seguinte)",
   "plr.bonus_assiduidade": "valor do bônus de assiduidade (R$)", "plr.assid_min": "nota mínima no critério de assiduidade", "plr.limite_ok": "média mínima (%) para marcar OK no PLR", "plr.bonus_proporcional": "true ou false" };

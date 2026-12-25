@@ -71,3 +71,12 @@ Obs.: nos meses de PLR (outubro e março) a folha já vem com o PLR calculado pe
 
 Obs.: o site não envia e-mail sozinho. Ele abre WhatsApp, abre o e-mail pronto ou copia o texto com a tabela.
 Backup: menu **Backup** baixa um arquivo com tudo. Faça toda semana. Guarde fora do GitHub.
+
+## Etapa 5 (rescisão, banco de horas, contrato, relatórios, calculadora, cargo/salário)
+1. Suba o **conteúdo** da pasta rh_online no GitHub (não o zip). Não troque o `js/config.js`.
+2. Publique o `firestore.rules` novo no Firebase.
+3. Importe `rh_dados_etapa5.json` em **Importar dados** e depois **apague o arquivo**.
+4. Em **Usuários**, marque as novas permissões: Simulação de rescisão, Alterar cargo/salário, Banco de horas, Contrato de experiência, Relatórios, Calculadora.
+5. Ctrl+F5.
+
+Obs.: o Excel da rescisão sai com valores prontos (sem fórmulas). Os parâmetros novos (INSS/IRRF da rescisão, encargos da HE, valor do Lifecard) aparecem em Parâmetros.

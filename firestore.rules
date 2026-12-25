@@ -21,7 +21,7 @@ service cloud.firestore {
     }
 
     // Quem lança algo do mês precisa enxergar os funcionários para escolher.
-    function verFunc() { return pode('lista') || pode('faltas') || pode('he') || pode('ferias') || pode('atestados') || pode('vt') || pode('vr') || pode('avaliacao') || pode('afast') || pode('org') || pode('msg') || finan(); }
+    function verFunc() { return pode('lista') || pode('faltas') || pode('he') || pode('ferias') || pode('atestados') || pode('vt') || pode('vr') || pode('avaliacao') || pode('afast') || pode('org') || pode('msg') || pode('banco') || pode('exp') || pode('rel') || fin('resc') || fin('cargo') || finan(); }
 
     // Pagamentos: exige a permissão da tela E "pode ver salário".
     function finan() { return ativo() && verSal() && (pode('folha') || pode('adiant') || pode('pagto') || pode('antec') || pode('plr') || pode('dec')); }
@@ -31,7 +31,7 @@ service cloud.firestore {
     match /funcionarios/{id} {
       allow read: if ativo() && verFunc() && daUnidade(resource.data.unidade);
       allow create: if ativo() && pode('editar') && daUnidade(request.resource.data.unidade);
-      allow update: if ativo() && pode('editar') && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade);
+      allow update: if ativo() && (pode('editar') || fin('cargo')) && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade);
       allow delete: if admin();
     }
 
@@ -76,7 +76,7 @@ service cloud.firestore {
 
     // Afastamentos: quem tem a permissão 'afast' registra; os outros só consultam (para os avisos).
     match /afastamentos/{id} {
-      allow read: if ativo() && (pode('faltas') || pode('he') || pode('ferias') || pode('atestados') || pode('avaliacao') || pode('afast') || finan()) && daUnidade(resource.data.unidade);
+      allow read: if ativo() && (pode('faltas') || pode('he') || pode('ferias') || pode('atestados') || pode('avaliacao') || pode('afast') || pode('rel') || finan()) && daUnidade(resource.data.unidade);
       allow create: if ativo() && pode('afast') && daUnidade(request.resource.data.unidade);
       allow update: if ativo() && pode('afast') && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade);
       allow delete: if ativo() && pode('afast') && daUnidade(resource.data.unidade);
@@ -119,6 +119,25 @@ service cloud.firestore {
     match /unidade_emails/{id}   { allow read, write: if ativo() && pode('msg'); }
     match /mensagens_log/{id}    { allow read, write: if ativo() && pode('msg'); }
     match /mensagens_config/{id} { allow read, write: if ativo() && pode('msg'); }
+
+
+    // ---- Etapa 5 ----
+    match /banco_horas/{id} {
+      allow read: if ativo() && pode('banco') && daUnidade(resource.data.unidade);
+      allow create: if ativo() && pode('banco') && daUnidade(request.resource.data.unidade);
+      allow update: if ativo() && pode('banco') && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade);
+      allow delete: if ativo() && pode('banco') && daUnidade(resource.data.unidade);
+    }
+    match /experiencia/{id} {
+      allow read: if ativo() && pode('exp') && daUnidade(resource.data.unidade);
+      allow create: if ativo() && pode('exp') && daUnidade(request.resource.data.unidade);
+      allow update: if ativo() && pode('exp') && daUnidade(resource.data.unidade) && daUnidade(request.resource.data.unidade);
+      allow delete: if ativo() && pode('exp') && daUnidade(resource.data.unidade);
+    }
+    match /historico_salarial/{id} { allow read, write: if fin('cargo'); }
+    match /lifecard_regras/{id} { allow read, write: if ativo() && pode('rel'); }
+    match /empresa_dados/{id}   { allow read, write: if ativo() && pode('rel'); }
+    match /cargo_dados/{id}     { allow read, write: if ativo() && pode('rel'); }
 
     // Salários e valores sigilosos: só quem tem "pode ver salário".
     match /sigiloso/{id} {

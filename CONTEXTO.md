@@ -24,3 +24,10 @@ Versão web do Sistema Departamento Pessoal (o original é Streamlit+SQLite, pas
 - Sem envio automático de e-mail (site estático): wa.me, mailto, copiar HTML.
 - Backup = JSON de todas as coleções; restaura por Importar dados.
 - Não portado: rescisão, banco de horas, contrato experiência, relatórios, calculadora HE, importar recibos PDF.
+
+## Etapa 5
+- Telas: rescisao (perm resc), cargo (perm cargo; salário via `sigiloso`), banco (banco), experiencia (exp), relatorios (rel: cesta, day off, Fonseca, Lifecard), calculadora (calc).
+- Coleções: banco_horas, experiencia, historico_salarial (campo seq = ordem), lifecard_regras, empresa_dados, cargo_dados.
+- Regras puras em js/verbas.js (conferidas com o Python: 23.518 comparações, 0 diferenças).
+- Excel da rescisão: valores prontos (o antigo tinha fórmulas).
+- Ainda não portado: importar recibos do contador (PDF), Manual do Usuário, seções extras do fechamento.

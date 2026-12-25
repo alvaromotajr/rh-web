@@ -72,3 +72,6 @@ export const erroTexto = e => (e && e.message) ? e.message : String(e);
 
 // Troca o conteúdo de um elemento aceitando listas e ignorando false/null/0 (evita aparecer "false" na tela).
 export const pinta = (el, ...k) => el.replaceChildren(...k.flat(Infinity).filter(Boolean));
+
+// Campo de horas: ao sair, 845 vira 08:45.
+export const mascaraHora = inp => { inp.addEventListener("blur", () => { const d = inp.value.replace(/\D/g, ""); if (/^\d{3,4}$/.test(d)) { const p = d.padStart(4, "0"); inp.value = p.slice(0, 2) + ":" + p.slice(2); } }); return inp; };

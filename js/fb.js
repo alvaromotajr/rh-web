@@ -55,7 +55,7 @@ export async function removeVarios(col, ids) {
 export async function lote(ops, progresso = () => {}) {
   for (let i = 0; i < ops.length; i += 400) {
     const b = writeBatch(db);
-    for (const o of ops.slice(i, i + 400)) b.set(doc(db, o.col, String(o.id)), o.dados);
+    for (const o of ops.slice(i, i + 400)) o.mescla ? b.set(doc(db, o.col, String(o.id)), o.dados, { merge: true }) : b.set(doc(db, o.col, String(o.id)), o.dados);
     await b.commit();
     progresso(Math.min(i + 400, ops.length), ops.length);
   }

@@ -4,7 +4,7 @@ import * as fb from "../fb.js";
 // Tudo o que o sistema guarda (menos logins). O arquivo tem CPF e salários: guarde em lugar seguro e nunca no GitHub.
 export const COLECOES_BACKUP = ["cargos", "empresas", "unidades", "turnos", "funcionarios", "sigiloso", "faltas", "horas_extras", "ferias", "atestados", "vt", "vr", "afastamentos", "cids", "feriados_extras", "parametros",
   "salarios", "adiantamentos", "adiant_gerado", "adiant_excecoes", "antecipacoes", "antec_parcelas", "avulsos", "reembolsos", "convenio", "coparticipacao", "plr_folha", "criterios_avaliacao", "avaliacoes", "decimo_fechado",
-  "organograma", "unidade_emails", "mensagens_log", "mensagens_config"];
+  "organograma", "unidade_emails", "mensagens_log", "mensagens_config", "banco_horas", "experiencia", "historico_salarial", "lifecard_regras", "empresa_dados", "cargo_dados"];
 
 export async function render(el, ctx) {
   el.append(h("h2", {}, "Backup"));

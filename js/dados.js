@@ -22,3 +22,15 @@ export async function daPessoa(f, ctx) {
     ["faltas", "horas_extras", "ferias", "atestados", "afastamentos"].map(c => consulta(c, ctx, [fid]).catch(() => [])));
   return { p: { nome: f.nome, admissao: f.admissao, demissao: f.demissao }, faltas, extras, ferias, atestados, afast };
 }
+
+// Parâmetros (valores que mudam com o tempo) já convertidos.
+export async function parametros() {
+  const p = {}; (await fb.lista("parametros").catch(() => [])).forEach(x => { try { p[x.chave || x.id] = JSON.parse(x.valor); } catch { p[x.chave || x.id] = x.valor; } });
+  return p;
+}
+// Funcionários com o salário junto (só preenche se a pessoa pode ver salário).
+export async function funcionariosComSalario(ctx) {
+  const [fs, sig] = await Promise.all([funcionarios(ctx), ctx.verSalario ? fb.lista("sigiloso") : Promise.resolve([])]);
+  const s = Object.fromEntries(sig.map(x => [x.id, x]));
+  return fs.map(f => ({ ...f, salario: s[f.id]?.salario ?? 0, bonif_fixa: s[f.id]?.bonif_fixa ?? 0 }));
+}
