@@ -99,3 +99,34 @@ table.folha tfoot td { font-weight:700; background:#EEF2F8; }
 .abas button { font:inherit; font-weight:600; padding:8px 14px; border-radius:8px; border:1.5px solid var(--azul); background:#fff; color:var(--azul); cursor:pointer; }
 .abas button.ativa { background:var(--azul); color:#fff; }
 td input.num { width:110px; text-align:right; }
+
+/* ---- Início (painel) ---- */
+.dsh { display:flex; flex-direction:column; gap:18px; }
+.dsh-topo { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; }
+.dsh-modelo { display:flex; align-items:center; gap:8px; font-size:.85rem; flex-wrap:wrap; }
+.dsh-sel { display:flex; background:#EEF1F6; border-radius:999px; padding:3px; }
+.dsh-sel button { font:inherit; font-size:.85rem; border:0; background:none; padding:6px 12px; border-radius:999px; cursor:pointer; color:var(--tinta); }
+.dsh-sel button.on { background:var(--azul); color:#fff; font-weight:600; }
+.dsh-kpis, .dsh-3c, .dsh-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
+.dsh-3 { grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+.dsh-kpi { display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--linha); border-radius:14px; padding:16px 18px; }
+.dsh-kpi .t { font-size:.85rem; color:var(--cinza); } .dsh-kpi .n { font-size:2rem; font-weight:800; margin-top:4px; } .dsh-kpi .s { font-size:.78rem; color:var(--cinza); margin-top:2px; }
+.dsh-caixa { background:#fff; border:1px solid var(--linha); border-radius:14px; padding:18px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.dsh-caixa.topo { border-top:4px solid var(--cinza); } .dsh-caixa.verm { border-top-color:#B42318; } .dsh-caixa.amar { border-top-color:#E0A100; } .dsh-caixa.verde { border-top-color:#067647; }
+.dsh-caixa .cab { display:flex; justify-content:space-between; align-items:center; } .pil { background:#EEF1F6; border-radius:999px; padding:1px 10px; font-size:.78rem; font-weight:600; }
+.dsh-linha { display:flex; flex-wrap:wrap; gap:16px; } .dsh-linha > div > .dsh-caixa { height:100%; box-sizing:border-box; }
+.dsh-barra .l { display:flex; justify-content:space-between; font-size:.85rem; } .dsh-barra .tr { height:8px; background:#EEF1F6; border-radius:4px; margin-top:4px; } .dsh-barra i { display:block; height:8px; background:var(--azul-esc); border-radius:4px; }
+.dsh-leg { display:flex; gap:16px; font-size:.78rem; } .dsh-leg i, .dsh-rosca i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; }
+.dsh-rosca { display:flex; gap:18px; align-items:center; flex-wrap:wrap; } .dsh-rosca .leg { display:flex; flex-direction:column; gap:8px; font-size:.85rem; }
+.dsh-al { display:flex; flex-direction:column; gap:2px; text-decoration:none; color:inherit; font-size:.85rem; padding:10px 12px; border-radius:10px; border:1px solid var(--linha); }
+.dsh-al span { color:var(--cinza); } .dsh-al.urg { background:#FEF3F2; border-color:#F4C7C3; } .dsh-al.prox { background:#FFF8EA; border-color:#FDE2B5; } .dsh-al.ok { background:#ECFDF3; border-color:#BFE8CF; }
+.dsh-hero { background:var(--azul); color:#fff; border-radius:16px; padding:22px 26px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px; }
+.dsh-hero .d { color:#BFD3F2; font-size:.9rem; } .dsh-hero .o { font-size:1.7rem; font-weight:800; }
+.dsh-hero .nums { display:flex; gap:26px; flex-wrap:wrap; } .dsh-hero .nums b { display:block; font-size:1.8rem; } .dsh-hero .nums span { font-size:.75rem; color:#BFD3F2; }
+.dsh-tl .mm, .dsh-tl .lin { display:grid; grid-template-columns:110px minmax(0,1fr); gap:6px; align-items:center; font-size:.8rem; margin-bottom:8px; }
+.dsh-tl .tres { display:flex; } .dsh-tl .tres span { flex:1; }
+.dsh-tl .pista { height:16px; background:#EEF1F6; border-radius:8px; position:relative; } .dsh-tl .pista i { position:absolute; top:0; height:16px; background:var(--azul-esc); border-radius:8px; }
+.dsh-atalhos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .dsh-atalhos a { text-decoration:none; font-weight:600; font-size:.85rem; color:var(--azul-esc); border:1px solid #BFD3F2; background:#F1F6FD; border-radius:10px; padding:14px; }
+.dsh-ag { display:flex; gap:12px; font-size:.85rem; padding:8px 0; border-bottom:1px solid #EEF1F6; } .dsh-ag b { width:44px; color:var(--azul-esc); flex-shrink:0; }
+/* versão */
+.versao { font-size:.72rem; color:#BFD3F2; margin-top:8px; } .versao.velha { background:#FFF8EA; color:#92400E; border-radius:8px; padding:8px; line-height:1.3; }

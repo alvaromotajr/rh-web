@@ -80,3 +80,19 @@ Backup: menu **Backup** baixa um arquivo com tudo. Faça toda semana. Guarde for
 5. Ctrl+F5.
 
 Obs.: o Excel da rescisão sai com valores prontos (sem fórmulas). Os parâmetros novos (INSS/IRRF da rescisão, encargos da HE, valor do Lifecard) aparecem em Parâmetros.
+
+## Etapa 6 (PDFs do contador e Ajuda)
+1. Suba o **conteúdo** da pasta rh_online no GitHub (não o zip). Não troque o `js/config.js`.
+2. Não precisa importar dados nem mudar o `firestore.rules`.
+3. Ctrl+F5 (se não atualizar, janela anônima ou limpar o cache).
+
+Novidades: ler PDFs do 13º (tela 13º salário, parcelas), importar recibos mensais do contador (Pagamento de salário, aba Lista) e tela ❓ Ajuda.
+Os PDFs são lidos no seu computador; nada é enviado para fora. É preciso internet para carregar o leitor de PDF.
+
+## 🔎 Conferir com o contador
+Pagamentos → Conferir com o contador. Escolha a competência, envie o PDF do contador. Mostra por pessoa o que está diferente. Diferença nem sempre é erro (proporcional, férias). Dá para baixar as divergências em Excel.
+
+## 🏠 Início com 3 modelos + versão
+No Início, cada pessoa escolhe o modelo (Executivo, Central de alertas, Pessoas e números). A escolha fica salva no navegador dela.
+No menu aparece a versão. Se estiver velha, avisa para apertar Ctrl+F5.
+**Ao publicar uma atualização:** troque a versão em `js/versao.js` e em `versao.json` (mesmo texto).

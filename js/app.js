@@ -1,5 +1,6 @@
 import { h, aviso, erroTexto } from "./util.js";
 import * as fb from "./fb.js";
+import { VERSAO } from "./versao.js";
 
 const TELAS = [  // id, rótulo, grupo, permissão ('admin' = só administrador, null = todos)
   { id: "inicio", rotulo: "🏠 Início", grupo: null, perm: null, mod: "./telas/inicio.js" },
@@ -10,6 +11,7 @@ const TELAS = [  // id, rótulo, grupo, permissão ('admin' = só administrador,
   { id: "vt", rotulo: "🚌 Vale transporte", grupo: "LANÇAMENTOS DO MÊS", perm: "vt", mod: "./telas/vt.js" },
   { id: "vr", rotulo: "🍽️ Vale refeição", grupo: "LANÇAMENTOS DO MÊS", perm: "vr", mod: "./telas/vr.js" },
   { id: "folha", rotulo: "🧾 Folha de pagamento", grupo: "PAGAMENTOS", perm: "folha", mod: "./telas/folha.js" },
+  { id: "conferencia", rotulo: "🔎 Conferir com o contador", grupo: "PAGAMENTOS", perm: "folha", mod: "./telas/conferencia.js" },
   { id: "adiantamento", rotulo: "💵 Adiantamento", grupo: "PAGAMENTOS", perm: "adiant", mod: "./telas/adiantamento.js" },
   { id: "pagamento", rotulo: "💰 Pagamento de salário", grupo: "PAGAMENTOS", perm: "pagto", mod: "./telas/pagamento.js" },
   { id: "antecipacoes", rotulo: "⏩ Antecipações", grupo: "PAGAMENTOS", perm: "antec", mod: "./telas/antecipacoes.js" },
@@ -27,6 +29,7 @@ const TELAS = [  // id, rótulo, grupo, permissão ('admin' = só administrador,
   { id: "experiencia", rotulo: "📝 Contrato de experiência", grupo: "COLABORADORES", perm: "exp", mod: "./telas/experiencia.js" },
   { id: "relatorios", rotulo: "📊 Relatórios", grupo: "SISTEMA", perm: "rel", mod: "./telas/relatorios.js" },
   { id: "calculadora", rotulo: "🧮 Calculadora de HE", grupo: "LANÇAMENTOS DO MÊS", perm: "calc", mod: "./telas/calculadora.js" },
+  { id: "ajuda", rotulo: "❓ Ajuda", grupo: "SISTEMA", perm: null, mod: "./telas/ajuda.js" },
   { id: "atestados", rotulo: "🩺 Atestados", grupo: "COLABORADORES", perm: "atestados", mod: "./telas/atestados.js" },
   { id: "cadastros", rotulo: "📋 Cadastros (listas)", grupo: "SISTEMA", perm: "cadastros", mod: "./telas/cadastros.js" },
   { id: "usuarios", rotulo: "🔑 Usuários", grupo: "SISTEMA", perm: "admin", mod: "./telas/usuarios.js" },
@@ -93,13 +96,23 @@ function menu(atual) {
     itens.filter(t => t.grupo === g).map(t => h("a", { href: "#/" + t.id, class: t.id === atual ? "ativo" : "" }, t.rotulo))]));
 }
 
+// Mostra a versão que está rodando e avisa se existe uma mais nova publicada (versao.json).
+function caixaVersao() {
+  const el = h("div", { class: "versao" }, "Versão " + VERSAO);
+  fetch("versao.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(j => {
+    if (j.versao && j.versao !== VERSAO) { el.className = "versao velha"; el.textContent = `Versão ${VERSAO}. Há uma versão nova (${j.versao}). Aperte Ctrl+F5 para atualizar.`; }
+    else el.textContent = `Versão ${VERSAO} ✓ atualizada`;
+  }).catch(() => {});
+  return el;
+}
+
 async function mostraTela() {
   const id = (location.hash.replace(/^#\//, "") || "inicio");
   const tela = TELAS.find(t => t.id === id && pode(t.perm)) || TELAS[0];
   const conteudo = h("main", { class: "conteudo" }, h("p", { class: "mudo" }, "Carregando…"));
   const lado = h("aside", { class: "lado", id: "lado" },
     h("div", { class: "marca" }, "👥 Departamento Pessoal"), menu(tela.id),
-    h("div", { class: "lado-rodape" }, h("div", { class: "quem" }, eu.nome), h("button", { class: "btn sair", onclick: () => fb.sair() }, "Sair")));
+    h("div", { class: "lado-rodape" }, h("div", { class: "quem" }, eu.nome), caixaVersao(), h("button", { class: "btn sair", onclick: () => fb.sair() }, "Sair")));
   const topo = h("header", { class: "topo-mobile" }, h("button", { class: "hamb", onclick: () => lado.classList.toggle("aberto"), "aria-label": "Menu" }, "☰"), h("span", {}, "Departamento Pessoal"));
   lado.addEventListener("click", e => { if (e.target.closest("a")) lado.classList.remove("aberto"); });
   raiz.replaceChildren(h("div", { class: "layout" }, lado, h("div", { class: "area" }, topo, conteudo)));

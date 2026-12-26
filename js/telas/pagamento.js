@@ -5,6 +5,7 @@ import * as P from "../pagamento.js";
 import { carregaD, empresasDe } from "../basepag.js";
 import { seletorCompetencia, estado, escolheFunc, tabelaSel } from "../ui.js";
 import { salarioExcel, recibosExcel, baixar } from "../excel.js";
+import * as PR from "../pdfrec.js";
 
 const TODAS = "Todas as empresas", PADRAO_EMP = "DBSB Refeições Ltda.", PADRAO_END = "Rua Coronel Marques Ribeiro, 28 – Vila Guilherme – São Paulo / SP";
 
@@ -47,7 +48,7 @@ export async function render(el, ctx) {
       h("tfoot", {}, h("tr", {}, h("td", {}, ""), h("td", {}, "TOTAL (ao salvar)"), h("td", {}, ""), h("td", { class: "dir" }, moeda(P.r2(linhas.reduce((s, l) => s + (+l.ajuda_custo || 0), 0)))), h("td", { class: "dir" }, moeda(P.r2(linhas.reduce((s, l) => s + (+l.descontos || 0), 0)))), h("td", { class: "dir" }, moeda(P.r2(linhas.reduce((s, l) => s + (+l.valor_total || 0), 0))))))))
       : h("p", { class: "mudo" }, "Nenhuma linha nesta competência. Clique em “Criar/completar lista”.");
     const incl = escolheFunc(D.fs.filter(f => !f.demissao && f.empresa && (!emp || f.empresa === emp)));
-    return h("div", {}, avisosAnt.map(t => h("div", { class: "caixa aviso-amarelo" }, t)),
+    return h("div", {}, avisosAnt.map(t => h("div", { class: "caixa aviso-amarelo" }, t)), painelPdf(),
       h("div", { class: "caixa" }, h("div", { class: "barra" }, campo("Empresa", sel),
         h("button", { class: "btn primario", onclick: async () => {
           const g = P.gerarListaSalario(D, estado.ano, estado.mes, emp); fora = g.fora;
@@ -74,6 +75,35 @@ export async function render(el, ctx) {
           if (D.salarios.some(s => s.id === P.idSal(c, f.id))) return aviso("Essa pessoa já está na lista.", "erro");
           await fb.salva("salarios", P.idSal(c, f.id), { competencia: c, func_id: f.id, unidade: f.unidade || "", ajuda_custo: 0, descontos: 0, valor_total: 0, extra_aplicado: 0, desc_antec: 0, avulso_g: 0, avulso_d: 0 }, false);
           aviso(`${f.nome} incluído(a).`); await tudo(true); } }, "Incluir"))));
+  }
+
+
+  // ---------- importar recibos do contador (PDF) ----------
+  function painelPdf() {
+    const arq = h("input", { type: "file", accept: "application/pdf" }), saida = h("div"), c = D.c, funcs = D.fs.filter(f => !f.demissao), ex = P.extrasMes(D, estado.ano, estado.mes);
+    arq.addEventListener("change", async () => {
+      const f = arq.files[0]; if (!f) return pinta(saida, null);
+      pinta(saida, h("p", { class: "mudo" }, "Lendo o PDF…"));
+      let rs; try { rs = PR.casar(PR.lerMensal(await PR.textoPaginas(await PR.carregaPdf(), await f.arrayBuffer())), funcs); } catch (e) { return pinta(saida, h("div", { class: "caixa erro" }, "Não consegui ler: " + e.message)); }
+      if (!rs.length) return pinta(saida, h("div", { class: "caixa aviso-amarelo" }, "Não encontrei recibos nesse PDF (ele precisa ter texto, não ser foto)."));
+      const meses = [...new Set(rs.filter(r => r.competencia).map(r => `${String(r.competencia[1]).padStart(2, "0")}/${r.competencia[0]}`))], aqui = `${String(estado.mes).padStart(2, "0")}/${estado.ano}`;
+      const ed = rs.map(r => ({ r, aj: h("input", { type: "number", step: "0.01", class: "num", value: r.func ? (ex[r.func.id]?.total || 0) : 0 }), de: h("input", { type: "number", step: "0.01", class: "num", value: 0 }), tot: h("td", { class: "dir" }) }));
+      const valor = x => P.r2(x.r.liquido + (+x.aj.value || 0) - (+x.de.value || 0)), pronto = () => ed.filter(x => x.r.func && valor(x) > 0);
+      const btn = h("button", { class: "btn primario", onclick: async ev => {
+        const bt = ev.currentTarget; bt.disabled = true;
+        try { const ops = pronto().map(x => { const old = D.salarios.find(s => s.id === P.idSal(c, x.r.func.id)); return { col: "salarios", id: P.idSal(c, x.r.func.id), mescla: true,
+          dados: { competencia: c, func_id: x.r.func.id, unidade: x.r.func.unidade || "", ajuda_custo: P.r2(+x.aj.value || 0), descontos: P.r2(+x.de.value || 0), valor_total: valor(x), extra_aplicado: ex[x.r.func.id]?.total || 0,
+            ...(old ? {} : { desc_antec: 0, avulso_g: 0, avulso_d: 0 }) } }; });
+          await fb.lote(ops); aviso(`${ops.length} recibo(s) gravado(s) na competência ${aqui}.`); await tudo(false); } catch (e) { aviso("Não gravou: " + ctx.msgErro(e), "erro"); bt.disabled = false; } } });
+      const atual = () => { ed.forEach(x => { x.tot.textContent = x.r.func ? moeda(valor(x)) : "—"; }); btn.textContent = `💾 Gravar ${pronto().length} recibo(s) na competência ${aqui}`; btn.disabled = !pronto().length; };
+      ed.forEach(x => [x.aj, x.de].forEach(i => i.addEventListener("input", atual)));
+      pinta(saida, meses.length > 0 && !(meses.length === 1 && meses[0] === aqui) && h("div", { class: "caixa aviso-amarelo" }, `O PDF é de ${meses.join(", ")}, mas a competência escolhida é ${aqui}. Confira antes de gravar.`),
+        h("div", { class: "tabela-rolagem" }, h("table", {}, h("thead", {}, h("tr", {}, ["Matrícula (PDF)", "Nome no recibo", "Funcionário no sistema", "Ligado por", "Líquido do recibo", "Ajuda de custo (+)", "Descontos (-)", "Valor total"].map(x => h("th", {}, x)))),
+          h("tbody", {}, ed.map(x => h("tr", {}, h("td", {}, x.r.matricula), h("td", {}, x.r.nome), h("td", {}, x.r.func ? x.r.func.nome : "— NÃO ENCONTRADO —"), h("td", {}, x.r.como), h("td", { class: "dir" }, moeda(x.r.liquido)), h("td", {}, x.aj), h("td", {}, x.de), x.tot))))),
+        h("div", { class: "barra" }, btn)); atual();
+    });
+    return h("details", { class: "caixa" }, h("summary", {}, h("b", {}, "📄 Importar recibos do contador (PDF)")),
+      h("p", { class: "mudo" }, "Envie o PDF de recibos do contador. O sistema lê nome, CPF e o total líquido e liga cada recibo ao funcionário. A ajuda de custo já vem com bonificação, KM e reembolsos (se houver); descontos começam zerados. Valor total = líquido + ajuda de custo − descontos."), arq, saida);
   }
 
   // ---------- ajuda de custo por fora ----------

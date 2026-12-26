@@ -31,3 +31,16 @@ Versão web do Sistema Departamento Pessoal (o original é Streamlit+SQLite, pas
 - Regras puras em js/verbas.js (conferidas com o Python: 23.518 comparações, 0 diferenças).
 - Excel da rescisão: valores prontos (o antigo tinha fórmulas).
 - Ainda não portado: importar recibos do contador (PDF), Manual do Usuário, seções extras do fechamento.
+
+## Etapa 6
+- js/pdfrec.js: leitura dos PDFs (pdf.js 3.11.174 via cdnjs) – ler13, lerMensal, casar. Conferido com o Python (497 comparações).
+- 13º: painel “Ler PDFs” nas parcelas; Pagamento de salário: painel “Importar recibos do contador (PDF)”.
+- telas/ajuda.js: manual curto.
+
+## Etapa 7 — Conferir com o contador
+- Tela `js/telas/conferencia.js` (perm folha + ver salário, grupo PAGAMENTOS) e `js/conferencia.js` (regras de comparação).
+- Lê PDFs de recibos (pdfrec.lerRubricas), calcula a folha da competência e compara por pessoa. Sem mudança de regras/dados.
+
+## Etapa 8 — Início com 3 modelos e versão
+- `js/painel.js` carrega os dados (cada bloco só se a pessoa tem permissão); `js/telas/inicio.js` tem modelos A/B/C; escolha em localStorage `rh_dash_modelo`.
+- Versão: `js/versao.js` (VERSAO) + `versao.json` na raiz; app.js compara e avisa se há versão nova. Sempre trocar os dois juntos.
